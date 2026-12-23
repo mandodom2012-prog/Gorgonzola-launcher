@@ -33,3 +33,49 @@ $$(".swatch").forEach(b=>b.addEventListener("click",()=>{$$(".swatch").forEach(x
 const savedColor=localStorage.getItem("gorgonzola-color")||"purple";const colorBtn=$('.swatch[data-color="'+savedColor+'"]');if(colorBtn)colorBtn.click();
 $("#motion").value=localStorage.getItem("gorgonzola-motion")||"full";document.body.classList.add("motion-"+$("#motion").value);
 $("#motion").addEventListener("change",()=>{document.body.classList.remove("motion-full","motion-reduced","motion-off");document.body.classList.add("motion-"+$("#motion").value);localStorage.setItem("gorgonzola-motion",$("#motion").value);});
+let mcSession = null;
+const accountStatus = $("#account-status");
+const launchStatus = $("#launch-status");
+const launchButton = $("#launch-mc");
+window.gorgonzola.onDeviceCode(({userCode,verificationUri}) => {
+ const panel=$("#device-code");
+ panel.hidden=false;
+ panel.innerHTML='Otwórz <a href="'+escapeHtml(verificationUri)+'" target="_blank" rel="noreferrer">stronę logowania Microsoft</a> i wpisz kod: <strong>'+escapeHtml(userCode)+'</strong>';
+});
+$("#login-ms").addEventListener("click", async () => {
+ accountStatus.textContent="Oczekiwanie na logowanie Microsoft…";
+ $("#device-code").hidden=true;
+ $("#login-ms").disabled=true;
+ try {
+  const result=await window.gorgonzola.loginMicrosoft();
+  if(!result.ok) throw new Error(result.error);
+  mcSession=result;
+  accountStatus.textContent="Zalogowano: "+result.profile.name;
+  launchButton.disabled=false;
+ } catch(error) {
+  accountStatus.textContent="Błąd logowania: "+error.message;
+ } finally { $("#login-ms").disabled=false; }
+});
+$("#launch-mc").addEventListener("click", async () => {
+ if(!mcSession)return;
+ launchButton.disabled=true;
+ launchStatus.textContent="Przygotowywanie Minecrafta…";
+ $("#launch-progress-bar").style.width="0%";
+ try {
+  const result=await window.gorgonzola.launchMinecraft({version:$("#mc-version").value,token:mcSession.token,profile:mcSession.profile});
+  if(!result.ok) throw new Error(result.error);
+  launchStatus.textContent="Proces uruchamiania został rozpoczęty.";
+ } catch(error) {
+  launchStatus.textContent="Nie udało się uruchomić gry: "+error.message;
+  launchButton.disabled=false;
+ }
+});
+window.gorgonzola.onProgress((p) => {
+ if(p && typeof p.percent==="number") $("#launch-progress-bar").style.width=Math.max(0,Math.min(100,p.percent))+"%";
+ if(p && p.task) launchStatus.textContent=String(p.task);
+});
+window.gorgonzola.onLog((line) => { if(/error|failed/i.test(line)) launchStatus.textContent=String(line).slice(0,220); });
+window.gorgonzola.onClosed(({code}) => {
+ launchStatus.textContent="Minecraft został zamknięty (kod: "+code+").";
+ launchButton.disabled=false;
+});
