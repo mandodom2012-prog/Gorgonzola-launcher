@@ -1,0 +1,33 @@
+
+name: Install launcher from ZIP
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  install:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract ZIP
+        run: |
+          mkdir -p /tmp/gorgonzola
+          unzip -o Gorgonzola-Client-0.3.0-source.zip -d /tmp/gorgonzola
+
+          cp -a /tmp/gorgonzola/. .
+
+          rm -f Gorgonzola-Client-0.3.0-source.zip
+
+      - name: Commit extracted files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "Install Gorgonzola Client 0.3.0"
+          git push
