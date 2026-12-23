@@ -17,14 +17,14 @@ function accountFile() { return path.join(app.getPath("userData"), "accounts.enc
 
 async function saveAccounts() {
   if (!safeStorage.isEncryptionAvailable()) return;
-  const rows = [...sessions.values()].map(s => ({ id:s.id, profile:s.profile, token:safeStorage.encryptString(s.token).toString("base64") }));
+  const rows = [...sessions.values()].map(s => ({ id:s.id, profile:s.profile, cacheId:s.cacheId, token:safeStorage.encryptString(s.token).toString("base64") }));
   await fs.writeFile(accountFile(), JSON.stringify({ selectedAccountId, rows }), { mode: 0o600 });
 }
 async function loadAccounts() {
   try {
     if (!safeStorage.isEncryptionAvailable()) return;
     const data = JSON.parse(await fs.readFile(accountFile(), "utf8"));
-    for (const row of data.rows || []) sessions.set(row.id, { id:row.id, profile:row.profile, token:safeStorage.decryptString(Buffer.from(row.token,"base64")) });
+    for (const row of data.rows || []) sessions.set(row.id, { id:row.id, profile:row.profile, cacheId:row.cacheId, token:safeStorage.decryptString(Buffer.from(row.token,"base64")) });
     selectedAccountId = data.selectedAccountId && sessions.has(data.selectedAccountId) ? data.selectedAccountId : (sessions.keys().next().value || null);
   } catch {}
 }
@@ -65,6 +65,11 @@ ipcMain.handle("mc:launch", async (_e,input) => {
   const account=sessions.get(input?.accountId||selectedAccountId);
   if(!account) return {ok:false,error:"Najpierw zaloguj się na konto Microsoft posiadające Minecraft Java Edition."};
   try {
+    if(account.cacheId) {
+      const flow=new Authflow("gorgonzola-client",path.join(app.getPath("userData"),"microsoft-auth",account.cacheId),{flow:"live"});
+      const refreshed=await flow.getMinecraftJavaToken({fetchProfile:true});
+      if(refreshed?.token) { account.token=refreshed.token; await saveAccounts(); }
+    }
     const loader=input.loader||"vanilla";
     if(!["vanilla","fabric"].includes(loader)) return {ok:false,error:"W tej wersji uruchamianie modów obsługuje Fabric. Forge i NeoForge nie są jeszcze podłączone do silnika."};
     const root=profileRoot(input.profileId||"default");
@@ -98,7 +103,7 @@ async function modrinth(url) {
   return r.json();
 }
 ipcMain.handle("mods:search", async (_e,{query="",loader="",gameVersion=""}={}) => {
-  const facets=[]; if(loader) facets.push(["categories:"+loader]); if(gameVersion) facets.push(["versions:"+gameVersion]);
+  const facets=[["project_type:mod"]]; if(loader) facets.push(["categories:"+loader]); if(gameVersion) facets.push(["versions:"+gameVersion]);
   const u="https://api.modrinth.com/v2/search?"+new URLSearchParams({query,facets:JSON.stringify(facets),limit:"24",index:"relevance"});
   const data=await modrinth(u); return data.hits.map(m=>({id:m.project_id,slug:m.slug,title:m.title,description:m.description,downloads:m.downloads,icon:m.icon_url}));
 });
