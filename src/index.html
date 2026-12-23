@@ -11,6 +11,18 @@
 <section class="page active" id="page-home"><div class="hero"><div class="hero-copy"><div class="eyebrow"><span class="pulse"></span> TWÓJ MINECRAFT, TWOJE ZASADY</div><h1>Witaj w<br><em>Gorgonzola.</em></h1><p>Lżejszy launcher. Więcej kontroli. Jeden panel dla Twojego świata.</p><div class="hero-actions"><button class="primary" id="go-mods">PRZEGLĄDAJ MODY ↗</button><button class="secondary" id="go-settings">KONFIGURUJ</button></div></div><div class="orb-wrap"><div class="orb"></div><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orb-core">G</div><span class="float-tag tag-one">FPS FIRST</span><span class="float-tag tag-two">MODRINTH</span></div></div>
 <div class="section-head"><div><div class="eyebrow">SZYBKI DOSTĘP</div><h2>Centrum dowodzenia</h2></div><span class="muted">WERSJA 0.1.0 · EARLY BUILD</span></div>
 <div class="tiles"><article class="tile"><div class="tile-icon">▦</div><h3>Modrinth</h3><p>Wyszukuj projekty i sprawdzaj szczegóły modów.</p><button class="text-btn" data-goto="mods">Otwórz katalog →</button></article><article class="tile"><div class="tile-icon">◉</div><h3>Profile</h3><p>Twórz osobne zestawy ustawień.</p><button class="text-btn" data-goto="profiles">Zarządzaj profilami →</button></article><article class="tile"><div class="tile-icon">⚙</div><h3>Wydajność</h3><p>Dostosuj wygląd i preferencje launchera.</p><button class="text-btn" data-goto="settings">Otwórz ustawienia →</button></article></div>
+<section class="launch-panel">
+ <div class="page-title"><div class="eyebrow">MINECRAFT JAVA ENGINE</div><h2>Uruchom <em>Minecrafta.</em></h2><p>Zaloguj się oficjalnie przez Microsoft, wybierz wersję i uruchom grę.</p></div>
+ <div class="launch-controls">
+  <button class="secondary" id="login-ms">ZALOGUJ PRZEZ MICROSOFT</button>
+  <select id="mc-version"><option value="1.21.11">1.21.11</option><option value="1.21.10">1.21.10</option><option value="1.21.8">1.21.8</option><option value="1.21.4">1.21.4</option><option value="1.20.1">1.20.1</option><option value="1.19.4">1.19.4</option></select>
+  <button class="primary" id="launch-mc" disabled>URUCHOM GRĘ</button>
+ </div>
+ <p id="account-status" class="launch-status">Nie zalogowano.</p>
+ <div id="device-code" class="device-code" hidden></div>
+ <div class="launch-progress"><div id="launch-progress-bar"></div></div>
+ <p id="launch-status" class="launch-status">Minecraft zostanie pobrany przy pierwszym uruchomieniu.</p>
+</section>
 <div class="notice"><span>✦</span><div><b>Pierwsza wersja projektu</b><p>Działa interfejs, lokalne profile i wyszukiwanie Modrinth. Uruchamianie gry, instalowanie modów oraz logowanie Microsoft są kolejnymi etapami.</p></div></div></section>
 <section class="page" id="page-mods"><div class="page-title"><div class="eyebrow">MODRINTH INTEGRATION</div><h1>Katalog <em>modów.</em></h1><p>Wyszukaj mody do Minecraft Java Edition.</p></div>
 <div class="search-row"><input id="mod-search" placeholder="Wpisz nazwę moda, np. Sodium..." autocomplete="off"><select id="loader"><option value="">Dowolny loader</option><option value="fabric">Fabric</option><option value="forge">Forge</option><option value="neoforge">NeoForge</option><option value="quilt">Quilt</option></select><button class="primary" id="search-btn">SZUKAJ</button></div>
