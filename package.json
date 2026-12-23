@@ -1,0 +1,17 @@
+{
+  "name": "gorgonzola-client",
+  "version": "0.1.0",
+  "description": "Gorgonzola Client - launcher Minecraft Java Edition",
+  "main": "src/main.cjs",
+  "license": "MIT",
+  "scripts": { "start": "electron .", "dist": "electron-builder --win nsis" },
+  "devDependencies": { "electron": "^34.0.0", "electron-builder": "^25.1.8" },
+  "build": {
+    "appId": "pl.gorgonzola.client",
+    "productName": "Gorgonzola Client",
+    "directories": { "output": "dist" },
+    "files": ["src/**/*", "package.json"],
+    "win": { "target": ["nsis"] },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true, "shortcutName": "Gorgonzola Client" }
+  }
+}
