@@ -1,6 +1,6 @@
 {
   "name": "gorgonzola-client",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Gorgonzola Client - launcher Minecraft Java Edition",
   "main": "src/main.cjs",
   "license": "MIT",
