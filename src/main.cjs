@@ -64,10 +64,24 @@ ipcMain.handle("mc:launch", async (_e,input) => {
   const account=sessions.get(input?.accountId||selectedAccountId);
   if(!account) return {ok:false,error:"Najpierw zaloguj się na konto Microsoft posiadające Minecraft Java Edition."};
   try {
+    const loader=input.loader||"vanilla";
+    if(!["vanilla","fabric"].includes(loader)) return {ok:false,error:"W tej wersji uruchamianie modów obsługuje Fabric. Forge i NeoForge nie są jeszcze podłączone do silnika."};
+    const root=profileRoot(input.profileId||"default");
+    let launchVersion={number:version,type:"release"};
+    if(loader==="fabric") {
+      const meta=await fetch("https://meta.fabricmc.net/v2/versions/loader/"+encodeURIComponent(version)+"/0.18.4/profile/json");
+      if(!meta.ok) return {ok:false,error:"Nie udało się pobrać profilu Fabric dla tej wersji Minecrafta."};
+      const profile=await meta.json();
+      const versionId=profile.id;
+      const versionsDir=path.join(root,"versions",versionId);
+      await fs.mkdir(versionsDir,{recursive:true});
+      await fs.writeFile(path.join(versionsDir,versionId+".json"),JSON.stringify(profile,null,2));
+      launchVersion={number:versionId,type:"custom"};
+    }
     launcher=new Launcher();
     launcher.on("debug",m=>send("mc:log",String(m))); launcher.on("data",m=>send("mc:log",String(m)));
     launcher.on("progress",p=>send("mc:progress",p)); launcher.on("close",code=>send("mc:closed",{code}));
-    await launcher.launch({authorization:{access_token:account.token,client_token:"",uuid:account.profile.id,name:account.profile.name,user_properties:"{}",meta:{type:"msa",demo:false}},root:gameRoot(),version:{number:version,type:"release"},memory:{min:String(input.minRam||"2G"),max:String(input.maxRam||"4G")}});
+    await launcher.launch({authorization:{access_token:account.token,client_token:"",uuid:account.profile.id,name:account.profile.name,user_properties:"{}",meta:{type:"msa",demo:false}},root,version:launchVersion,memory:{min:String(input.minRam||"2G"),max:String(input.maxRam||"4G")}});
     return {ok:true};
   } catch(e) { return {ok:false,error:e.message||"Nie udało się uruchomić Minecrafta."}; }
 });
