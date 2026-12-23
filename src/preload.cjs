@@ -1,10 +1,19 @@
-const { contextBridge, ipcRenderer } = require("electron");
-contextBridge.exposeInMainWorld("gorgonzola", {
-  platform: process.platform, version: "0.2.0",
-  loginMicrosoft: () => ipcRenderer.invoke("mc:login"),
-  launchMinecraft: (options) => ipcRenderer.invoke("mc:launch", options),
-  onDeviceCode: (callback) => ipcRenderer.on("mc:device-code", (_event, data) => callback(data)),
-  onProgress: (callback) => ipcRenderer.on("mc:progress", (_event, data) => callback(data)),
-  onLog: (callback) => ipcRenderer.on("mc:log", (_event, data) => callback(data)),
-  onClosed: (callback) => ipcRenderer.on("mc:closed", (_event, data) => callback(data))
+const {contextBridge,ipcRenderer}=require("electron");
+contextBridge.exposeInMainWorld("gorgonzola",{
+ platform:process.platform,version:"0.3.0",
+ loginMicrosoft:()=>ipcRenderer.invoke("mc:login"),
+ getAccounts:()=>ipcRenderer.invoke("mc:accounts"),
+ selectAccount:id=>ipcRenderer.invoke("mc:select-account",id),
+ removeAccount:id=>ipcRenderer.invoke("mc:remove-account",id),
+ getVersions:()=>ipcRenderer.invoke("mc:versions"),
+ launchMinecraft:options=>ipcRenderer.invoke("mc:launch",options),
+ searchMods:options=>ipcRenderer.invoke("mods:search",options),
+ listMods:options=>ipcRenderer.invoke("mods:list",options),
+ installMod:options=>ipcRenderer.invoke("mods:install",options),
+ removeMod:options=>ipcRenderer.invoke("mods:remove",options),
+ uploadSkin:options=>ipcRenderer.invoke("mc:upload-skin",options),
+ onDeviceCode:cb=>ipcRenderer.on("mc:device-code",(_e,d)=>cb(d)),
+ onProgress:cb=>ipcRenderer.on("mc:progress",(_e,d)=>cb(d)),
+ onLog:cb=>ipcRenderer.on("mc:log",(_e,d)=>cb(d)),
+ onClosed:cb=>ipcRenderer.on("mc:closed",(_e,d)=>cb(d))
 });
