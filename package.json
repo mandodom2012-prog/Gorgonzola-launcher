@@ -1,10 +1,11 @@
 {
   "name": "gorgonzola-client",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Gorgonzola Client - launcher Minecraft Java Edition",
   "main": "src/main.cjs",
   "license": "MIT",
   "scripts": { "start": "electron .", "dist": "electron-builder --win nsis" },
+  "dependencies": { "minecraft-launcher-core": "^3.ิว0.0", "prismarine-auth": "^2.7.0" },
   "devDependencies": { "electron": "^34.0.0", "electron-builder": "^25.1.8" },
   "build": {
     "appId": "pl.gorgonzola.client",
