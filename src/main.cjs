@@ -32,12 +32,13 @@ function publicAccounts() { return [...sessions.values()].map(s => ({ id:s.id, n
 
 ipcMain.handle("mc:login", async () => {
   try {
-    const cache = path.join(app.getPath("userData"), "microsoft-auth", crypto.randomUUID());
+    const cacheId = crypto.randomUUID();
+    const cache = path.join(app.getPath("userData"), "microsoft-auth", cacheId);
     const flow = new Authflow("gorgonzola-client", cache, { flow: "live" }, code => send("mc:device-code", { userCode:code.user_code, verificationUri:code.verification_uri }));
     const result = await flow.getMinecraftJavaToken({ fetchProfile:true });
     if (!result.profile || !result.token) throw new Error("To konto nie ma dostępu do Minecraft Java Edition.");
     const id = result.profile.id;
-    sessions.set(id, { id, profile:{name:result.profile.name,id}, token:result.token });
+    sessions.set(id, { id, profile:{name:result.profile.name,id}, token:result.token, cacheId });
     selectedAccountId = id;
     await saveAccounts();
     return { ok:true, account:{id,name:result.profile.name,uuid:id}, accounts:publicAccounts() };
@@ -69,7 +70,12 @@ ipcMain.handle("mc:launch", async (_e,input) => {
     const root=profileRoot(input.profileId||"default");
     let launchVersion={number:version,type:"release"};
     if(loader==="fabric") {
-      const meta=await fetch("https://meta.fabricmc.net/v2/versions/loader/"+encodeURIComponent(version)+"/0.18.4/profile/json");
+      const available=await fetch("https://meta.fabricmc.net/v2/versions/loader/"+encodeURIComponent(version));
+      if(!available.ok) return {ok:false,error:"Nie udało się pobrać listy wersji Fabric."};
+      const loaderRows=await available.json();
+      const chosen=loaderRows.find(row=>row.loader?.stable)||loaderRows[0];
+      if(!chosen?.loader?.version) return {ok:false,error:"Brak loadera Fabric dla tej wersji Minecrafta."};
+      const meta=await fetch("https://meta.fabricmc.net/v2/versions/loader/"+encodeURIComponent(version)+"/"+encodeURIComponent(chosen.loader.version)+"/profile/json");
       if(!meta.ok) return {ok:false,error:"Nie udało się pobrać profilu Fabric dla tej wersji Minecrafta."};
       const profile=await meta.json();
       const versionId=profile.id;
