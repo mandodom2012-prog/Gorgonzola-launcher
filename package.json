@@ -4,7 +4,7 @@
   "description": "Gorgonzola Client - launcher Minecraft Java Edition",
   "main": "src/main.cjs",
   "license": "MIT",
-  "scripts": { "start": "electron .", "dist": "electron-builder --win nsis" },
+  "scripts": { "start": "electron .", "dist": "electron-builder --win nsis --publish never" },
   "dependencies": { "minecraft-launcher-core": "^3.0.0", "prismarine-auth": "^2.7.0" },
   "devDependencies": { "electron": "^34.0.0", "electron-builder": "^25.1.8" },
   "build": {
