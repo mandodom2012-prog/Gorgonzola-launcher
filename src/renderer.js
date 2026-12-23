@@ -10,8 +10,8 @@ let activeProfile=profiles[0]||"default";
 function profileId(){return activeProfile;}
 function renderProfiles(){
  $("#profile-list").innerHTML=profiles.map((name,i)=>'<div class="profile-item '+(name===activeProfile?'selected-profile':'')+'"><div><b>'+escapeHtml(name)+'</b><br><small>Profil lokalny · osobny katalog modów</small></div><div><button data-use="'+i+'">WYBIERZ</button> <button data-remove="'+i+'">USUŃ</button></div></div>').join("")||'<p class="empty">Nie masz jeszcze profili. Dodaj pierwszy powyżej.</p>';
- $$("[data-remove]").forEach(b=>b.addEventListener("click",()=>{const name=profiles.splice(Number(b.dataset.remove),1)[0];if(activeProfile===name)activeProfile=profiles[0]||"default";saveProfiles();}));
- $$("[data-use]").forEach(b=>b.addEventListener("click",()=>{activeProfile=profiles[Number(b.dataset.use)];renderProfiles();refreshInstalled();}));
+ $$("[data-remove]").forEach(b=>b.addEventListener("click",()=>{const name=profiles.splice(Number(b.dataset.remove),1)[0];if(activeProfile===name)activeProfile=profiles[0]||"default";saveProfiles();refreshPacks();refreshInstalled();}));
+ $$("[data-use]").forEach(b=>b.addEventListener("click",()=>{activeProfile=profiles[Number(b.dataset.use)];renderProfiles();refreshInstalled();refreshPacks();}));
 }
 function saveProfiles(){localStorage.setItem("gorgonzola-profiles",JSON.stringify(profiles));renderProfiles();}
 $("#add-profile").addEventListener("click",()=>{const n=$("#profile-name").value.trim();if(!n)return;if(profiles.some(p=>p.toLowerCase()===n.toLowerCase())){alert("Taki profil już istnieje.");return;}profiles.push(n);activeProfile=n;$("#profile-name").value="";saveProfiles();refreshInstalled();});renderProfiles();
@@ -34,6 +34,15 @@ async function refreshInstalled(){
  }catch(e){$("#installed-mods").innerHTML='<p class="empty">'+escapeHtml(e.message)+'</p>';}
 }
 $("#refresh-installed").addEventListener("click",refreshInstalled);refreshInstalled();
+
+
+$("#import-jar").addEventListener("click",async()=>{try{const x=await window.gorgonzola.importFiles({kind:"mod",profileId:profileId()});if(x.ok)refreshInstalled();}catch(e){alert(e.message);}});
+async function refreshPacks(){
+ const [rp,sh]=await Promise.all([window.gorgonzola.listPacks({kind:"resourcepack",profileId:profileId()}),window.gorgonzola.listPacks({kind:"shader",profileId:profileId()})]);
+ $("#pack-list").innerHTML="<b>Paczki zasobów</b><br>"+(rp.map(escapeHtml).join(", ")||"brak")+"<br><b>Shadery</b><br>"+(sh.map(escapeHtml).join(", ")||"brak");
+}
+$("#import-resourcepack").addEventListener("click",async()=>{const x=await window.gorgonzola.importFiles({kind:"resourcepack",profileId:profileId()});if(x.ok)refreshPacks();});
+$("#import-shader").addEventListener("click",async()=>{const x=await window.gorgonzola.importFiles({kind:"shader",profileId:profileId()});if(x.ok)refreshPacks();});
 
 const colors={purple:"#a879ff",blue:"#72a8ff",green:"#65d6a5"};
 $$(".swatch").forEach(b=>b.addEventListener("click",()=>{$$(".swatch").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");document.documentElement.style.setProperty("--accent",colors[b.dataset.color]);localStorage.setItem("gorgonzola-color",b.dataset.color);}));
@@ -61,4 +70,4 @@ const launchStatus=$("#launch-status");
 window.gorgonzola.onProgress(p=>{if(p&&typeof p.percent==="number")$("#launch-progress-bar").style.width=Math.max(0,Math.min(100,p.percent))+"%";if(p&&p.task)launchStatus.textContent=String(p.task);});
 window.gorgonzola.onLog(line=>{if(/error|failed/i.test(line))launchStatus.textContent=String(line).slice(0,220);});
 window.gorgonzola.onClosed(({code})=>{launchStatus.textContent="Minecraft został zamknięty (kod: "+code+").";$("#launch-mc").disabled=!selectedAccountId;});
-loadAccounts();loadVersions();
+loadAccounts();loadVersions();refreshPacks();
