@@ -146,6 +146,36 @@ ipcMain.handle("mods:remove", async (_e,{profileId="default",name}={}) => {
   const safe=path.basename(String(name||"")); if(!safe.toLowerCase().endsWith(".jar")) throw new Error("Nieprawidłowy plik moda.");
   await fs.rm(path.join(profileRoot(profileId),"mods",safe),{force:true}); return {ok:true};
 });
+ipcMain.handle("files:import", async (_e,{kind="mod",profileId="default"}={}) => {
+  const config={
+    mod:{title:"Plik moda JAR",extensions:["jar"],folder:"mods"},
+    resourcepack:{title:"Paczka zasobów ZIP",extensions:["zip"],folder:"resourcepacks"},
+    shader:{title:"Shader ZIP",extensions:["zip"],folder:"shaderpacks"}
+  }[kind];
+  if(!config) return {ok:false,error:"Nieznany typ pliku."};
+  const choice=await dialog.showOpenDialog({properties:["openFile","multiSelections"],filters:[{name:config.title,extensions:config.extensions}]});
+  if(choice.canceled) return {ok:false,cancelled:true};
+  const dir=path.join(profileRoot(profileId),config.folder); await fs.mkdir(dir,{recursive:true});
+  const imported=[];
+  for(const source of choice.filePaths) {
+    const name=path.basename(source).replace(/[^a-zA-Z0-9._-]/g,"_");
+    await fs.copyFile(source,path.join(dir,name)); imported.push(name);
+  }
+  return {ok:true,files:imported};
+});
+ipcMain.handle("files:list", async (_e,{kind="resourcepack",profileId="default"}={}) => {
+  const folder={resourcepack:"resourcepacks",shader:"shaderpacks"}[kind];
+  if(!folder) return [];
+  const dir=path.join(profileRoot(profileId),folder); await fs.mkdir(dir,{recursive:true});
+  return (await fs.readdir(dir)).filter(n=>n.toLowerCase().endsWith(".zip"));
+});
+ipcMain.handle("files:remove", async (_e,{kind="resourcepack",profileId="default",name}={}) => {
+  const folder={resourcepack:"resourcepacks",shader:"shaderpacks"}[kind];
+  const safe=path.basename(String(name||""));
+  if(!folder||!safe.toLowerCase().endsWith(".zip")) return {ok:false,error:"Nieprawidłowy plik."};
+  await fs.rm(path.join(profileRoot(profileId),folder,safe),{force:true}); return {ok:true};
+});
+
 ipcMain.handle("mc:upload-skin", async (_e,{accountId,variant}={}) => {
   const account=sessions.get(accountId||selectedAccountId); if(!account) return {ok:false,error:"Zaloguj się na konto Microsoft."};
   const choice=await dialog.showOpenDialog({properties:["openFile"],filters:[{name:"Skórka Minecraft (PNG)",extensions:["png"]}]});
